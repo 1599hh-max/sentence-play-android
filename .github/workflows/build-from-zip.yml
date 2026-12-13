@@ -1,3 +1,4 @@
+
 name: Build Sentence Play APK
 
 on:
@@ -12,9 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Find and extract project ZIP
         run: |
-          unzip -o SentencePlay-Android-Project.zip -x '.github/*'
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname "*.zip" ! -path "./.git/*" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "오류: 저장소에서 ZIP 파일을 찾지 못했습니다."
+            exit 1
+          fi
+          echo "압축 파일: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -x '.github/*'
 
       - uses: actions/setup-java@v4
         with:
@@ -38,3 +45,4 @@ jobs:
         with:
           name: sentence-play-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
